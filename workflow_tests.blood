@@ -1,0 +1,28 @@
+namespace blood_research
+
+test "workflow case 1" {
+    let encoded = process_json("{\"query\":\"Blood\",\"items\":[{\"id\":\"a\",\"excerpt\":\"Blood compiler\"},{\"id\":\"b\",\"excerpt\":\"Rust\"}]}")?
+    let result = std.json.decode<Response>(encoded)?
+    assert result.ok == true
+    assert result.error == ""
+    assert result.matches.len() == 1
+    assert result.matches[0] == "a"
+}
+
+test "workflow case 2" {
+    let encoded = process_json("{\"query\":\"\",\"items\":[]}")?
+    let result = std.json.decode<Response>(encoded)?
+    assert result.ok == false
+    assert result.error == "empty query"
+    assert result.matches.len() == 0
+
+}
+
+test "workflow case 3" {
+    let encoded = process_json("{\"query\":\"x\",\"items\":[{\"id\":\"a\",\"excerpt\":\"x\"},{\"id\":\"a\",\"excerpt\":\"x\"}]}")?
+    let result = std.json.decode<Response>(encoded)?
+    assert result.ok == false
+    assert result.error == "invalid or duplicate source"
+    assert result.matches.len() == 0
+
+}

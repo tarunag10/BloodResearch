@@ -1,0 +1,55 @@
+[
+  {
+    "input": {
+      "query": "Blood",
+      "items": [
+        {
+          "id": "a",
+          "excerpt": "Blood compiler"
+        },
+        {
+          "id": "b",
+          "excerpt": "Rust"
+        }
+      ]
+    },
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "a"
+      ]
+    }
+  },
+  {
+    "input": {
+      "query": "",
+      "items": []
+    },
+    "expected": {
+      "ok": false,
+      "error": "empty query",
+      "matches": []
+    }
+  },
+  {
+    "input": {
+      "query": "x",
+      "items": [
+        {
+          "id": "a",
+          "excerpt": "x"
+        },
+        {
+          "id": "a",
+          "excerpt": "x"
+        }
+      ]
+    },
+    "expected": {
+      "ok": false,
+      "error": "invalid or duplicate source",
+      "matches": []
+    }
+  }
+]
