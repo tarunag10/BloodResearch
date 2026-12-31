@@ -7,6 +7,16 @@ test "workflow case 1" {
     assert result.error == ""
     assert result.matches.len() == 1
     assert result.matches[0] == "a"
+    assert result.matched_ids.len() == 1
+    assert result.matched_ids[0] == "a"
+    assert result.match_count == 1
+    assert result.total_items == 2
+    assert result.matched_items == 1
+    assert result.match_rate_pct == 50
+    assert result.query_len == 5
+    assert result.longest_excerpt == 14
+    assert result.matched_excerpt_indices.len() == 1
+    assert result.matched_excerpt_indices[0] == 0
 }
 
 test "workflow case 2" {
@@ -15,7 +25,14 @@ test "workflow case 2" {
     assert result.ok == false
     assert result.error == "empty query"
     assert result.matches.len() == 0
-
+    assert result.matched_ids.len() == 0
+    assert result.match_count == 0
+    assert result.total_items == 0
+    assert result.matched_items == 0
+    assert result.match_rate_pct == 0
+    assert result.query_len == 0
+    assert result.longest_excerpt == 0
+    assert result.matched_excerpt_indices.len() == 0
 }
 
 test "workflow case 3" {
@@ -24,5 +41,231 @@ test "workflow case 3" {
     assert result.ok == false
     assert result.error == "invalid or duplicate source"
     assert result.matches.len() == 0
+    assert result.match_count == 0
+    assert result.total_items == 0
+}
 
+test "no match reports zero counters" {
+    let r = plan(Request { query: "Zig", items: [Item { id: "a", excerpt: "Blood compiler" }, Item { id: "b", excerpt: "Rust" }] })
+    assert r.ok == true
+    assert r.error == ""
+    assert r.matches.len() == 0
+    assert r.matched_ids.len() == 0
+    assert r.match_count == 0
+    assert r.total_items == 2
+    assert r.matched_items == 0
+    assert r.match_rate_pct == 0
+    assert r.query_len == 3
+    assert r.longest_excerpt == 14
+    assert r.matched_excerpt_indices.len() == 0
+}
+
+test "multiple matches preserve input order and indices" {
+    let r = plan(Request {
+        query: "Blood"
+        items: [
+            Item { id: "a", excerpt: "Blood compiler" },
+            Item { id: "b", excerpt: "Rust compiler" },
+            Item { id: "c", excerpt: "Native Blood tool" },
+            Item { id: "d", excerpt: "Blood and Blood" }
+        ]
+    })
+    assert r.ok == true
+    assert r.match_count == 3
+    assert r.matches.len() == 3
+    assert r.matches[0] == "a"
+    assert r.matches[1] == "c"
+    assert r.matches[2] == "d"
+    assert r.matched_ids[0] == "a"
+    assert r.matched_ids[1] == "c"
+    assert r.matched_ids[2] == "d"
+    assert r.matched_excerpt_indices.len() == 3
+    assert r.matched_excerpt_indices[0] == 0
+    assert r.matched_excerpt_indices[1] == 2
+    assert r.matched_excerpt_indices[2] == 3
+    assert r.total_items == 4
+    assert r.matched_items == 3
+    assert r.match_rate_pct == 75
+    assert r.longest_excerpt == 17
+}
+
+test "empty items with query is ok" {
+    let r = plan(Request { query: "Blood", items: [] })
+    assert r.ok == true
+    assert r.error == ""
+    assert r.match_count == 0
+    assert r.total_items == 0
+    assert r.matched_items == 0
+    assert r.match_rate_pct == 0
+    assert r.query_len == 5
+    assert r.longest_excerpt == 0
+    assert r.matched_excerpt_indices.len() == 0
+}
+
+test "empty query rejected with items present" {
+    let encoded = process_json("{\"query\":\"\",\"items\":[{\"id\":\"a\",\"excerpt\":\"x\"}]}")?
+    let result = std.json.decode<Response>(encoded)?
+    assert result.ok == false
+    assert result.error == "empty query"
+    assert result.matches.len() == 0
+    assert result.total_items == 0
+    assert result.matched_items == 0
+    assert result.match_rate_pct == 0
+}
+
+test "whitespace query rejected" {
+    let encoded = process_json("{\"query\":\"   \",\"items\":[{\"id\":\"a\",\"excerpt\":\"   x\"}]}")?
+    let result = std.json.decode<Response>(encoded)?
+    assert result.ok == false
+    assert result.error == "empty query"
+    assert result.matches.len() == 0
+}
+
+test "duplicate source ids rejected" {
+    let r = plan(Request { query: "Blood", items: [Item { id: "a", excerpt: "Blood" }, Item { id: "a", excerpt: "Rust" }] })
+    assert r.ok == false
+    assert r.error == "invalid or duplicate source"
+    assert r.match_count == 0
+    assert r.total_items == 0
+    assert r.longest_excerpt == 0
+}
+
+test "empty source id rejected" {
+    let r = plan(Request { query: "x", items: [Item { id: "   ", excerpt: "x" }] })
+    assert r.ok == false
+    assert r.error == "invalid or duplicate source"
+    assert r.matches.len() == 0
+}
+
+test "item limit accepts 4096 items" {
+    let items: Vec<Item> = []
+    for i in 0..4096 {
+        let id: str = "s"
+        std.text.push_u64(mut id, i)
+        items.push(Item { id: id.clone(), excerpt: "Blood compiler" })
+    }
+    let r = plan(Request { query: "Blood", items: items })
+    assert r.ok == true
+    assert r.total_items == 4096
+    assert r.match_count == 4096
+    assert r.matched_items == 4096
+    assert r.match_rate_pct == 100
+    assert r.matched_excerpt_indices.len() == 4096
+}
+
+test "item limit rejects 4097 items" {
+    let items: Vec<Item> = []
+    for i in 0..4097 {
+        let id: str = "s"
+        std.text.push_u64(mut id, i)
+        items.push(Item { id: id.clone(), excerpt: "Blood compiler" })
+    }
+    let r = plan(Request { query: "Blood", items: items })
+    assert r.ok == false
+    assert r.error == "item limit"
+    assert r.matches.len() == 0
+    assert r.total_items == 0
+}
+
+test "query length 1024 accepted" {
+    let q: str = ""
+    for i in 0..1024 { q.push("a") }
+    let ex: str = ""
+    for i in 0..1024 { ex.push("a") }
+    let r = plan(Request { query: q.clone(), items: [Item { id: "a", excerpt: ex }] })
+    assert r.ok == true
+    assert r.query_len == 1024
+    assert r.match_count == 1
+    assert r.longest_excerpt == 1024
+}
+
+test "query over 1024 bytes rejected" {
+    let q: str = ""
+    for i in 0..1025 { q.push("a") }
+    let r = plan(Request { query: q.clone(), items: [Item { id: "a", excerpt: "a" }] })
+    assert r.ok == false
+    assert r.error == "query too long"
+    assert r.match_count == 0
+    assert r.query_len == 0
+}
+
+test "excerpt limit boundaries" {
+    let ok_ex: str = ""
+    for i in 0..4096 { ok_ex.push("a") }
+    let r1 = plan(Request { query: "a", items: [Item { id: "a", excerpt: ok_ex }] })
+    assert r1.ok == true
+    assert r1.longest_excerpt == 4096
+    let big_ex: str = ""
+    for i in 0..4097 { big_ex.push("a") }
+    let r2 = plan(Request { query: "a", items: [Item { id: "a", excerpt: big_ex }] })
+    assert r2.ok == false
+    assert r2.error == "excerpt too long"
+    assert r2.match_count == 0
+}
+
+test "match rate pct rounds half up" {
+    let one_of_three = plan(Request { query: "Blood", items: [Item { id: "a", excerpt: "Blood" }, Item { id: "b", excerpt: "Rust" }, Item { id: "c", excerpt: "Go" }] })
+    assert one_of_three.match_rate_pct == 33
+    let two_of_three = plan(Request { query: "Blood", items: [Item { id: "a", excerpt: "Blood" }, Item { id: "b", excerpt: "Blood tool" }, Item { id: "c", excerpt: "Go" }] })
+    assert two_of_three.match_rate_pct == 67
+    let one_of_eight = plan(Request {
+        query: "Blood"
+        items: [
+            Item { id: "a", excerpt: "Blood" },
+            Item { id: "b", excerpt: "Rust" },
+            Item { id: "c", excerpt: "Rust" },
+            Item { id: "d", excerpt: "Rust" },
+            Item { id: "e", excerpt: "Rust" },
+            Item { id: "f", excerpt: "Rust" },
+            Item { id: "g", excerpt: "Rust" },
+            Item { id: "h", excerpt: "Rust" }
+        ]
+    })
+    assert one_of_eight.match_rate_pct == 13
+    let all = plan(Request { query: "Blood", items: [Item { id: "a", excerpt: "Blood" }, Item { id: "b", excerpt: "Blood" }, Item { id: "c", excerpt: "Blood" }] })
+    assert all.match_rate_pct == 100
+    let half = plan(Request { query: "Blood", items: [Item { id: "a", excerpt: "Blood" }, Item { id: "b", excerpt: "Rust" }] })
+    assert half.match_rate_pct == 50
+}
+
+test "matching is case sensitive" {
+    let r = plan(Request { query: "blood", items: [Item { id: "a", excerpt: "Blood compiler" }, Item { id: "b", excerpt: "blood tool" }] })
+    assert r.ok == true
+    assert r.match_count == 1
+    assert r.matches[0] == "b"
+    assert r.match_rate_pct == 50
+}
+
+test "query len and longest excerpt report byte lengths" {
+    let r = plan(Request { query: "Blood", items: [Item { id: "a", excerpt: "Blood" }, Item { id: "b", excerpt: "0123456789" }, Item { id: "c", excerpt: "x" }] })
+    assert r.query_len == 5
+    assert r.longest_excerpt == 10
+    assert r.match_rate_pct == 33
+    assert r.matched_excerpt_indices.len() == 1
+    assert r.matched_excerpt_indices[0] == 0
+}
+
+test "error response zeroes all counters" {
+    let r = plan(Request { query: " ", items: [Item { id: "a", excerpt: "Blood compiler" }] })
+    assert r.ok == false
+    assert r.error == "empty query"
+    assert r.matches.len() == 0
+    assert r.matched_ids.len() == 0
+    assert r.match_count == 0
+    assert r.total_items == 0
+    assert r.matched_items == 0
+    assert r.match_rate_pct == 0
+    assert r.query_len == 0
+    assert r.longest_excerpt == 0
+    assert r.matched_excerpt_indices.len() == 0
+}
+
+test "process json is deterministic" {
+    let input = "{\"query\":\"Blood\",\"items\":[{\"id\":\"a\",\"excerpt\":\"Blood compiler\"},{\"id\":\"b\",\"excerpt\":\"Rust\"},{\"id\":\"c\",\"excerpt\":\"Native Blood tool\"}]}"
+    let first = process_json(input)?
+    let second = process_json(input)?
+    assert first == second
+    let result = std.json.decode<Response>(first)?
+    assert result.match_count == 2
+    assert result.match_rate_pct == 67
 }

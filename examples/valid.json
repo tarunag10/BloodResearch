@@ -1,0 +1,17 @@
+{
+  "query": "Blood",
+  "items": [
+    {
+      "id": "a",
+      "excerpt": "Blood compiler"
+    },
+    {
+      "id": "b",
+      "excerpt": "Rust"
+    },
+    {
+      "id": "c",
+      "excerpt": "Native Blood tool"
+    }
+  ]
+}

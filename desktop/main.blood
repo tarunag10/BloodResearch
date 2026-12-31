@@ -1,19 +1,84 @@
 namespace research_desktop
 
+priv const SAMPLE: str = "{\"query\":\"Blood\",\"items\":[{\"id\":\"a\",\"excerpt\":\"Blood compiler\"},{\"id\":\"b\",\"excerpt\":\"Rust\"},{\"id\":\"c\",\"excerpt\":\"Native Blood tool\"},{\"id\":\"d\",\"excerpt\":\"Blood and Blood\"}]}"
+
 @derive(Eq)
-enum Msg { Edit(str), Analyze, Clear }
+enum Msg { Edit(str), Analyze, LoadSample, Clear }
+
+struct Summary {
+    status: str
+    ids_line: str
+    matches_line: str
+    matched_items_line: str
+    total_line: str
+    rate_line: str
+}
 
 struct State {
-    input: str = "{\"query\":\"Blood\",\"items\":[{\"id\":\"a\",\"excerpt\":\"Blood compiler\"},{\"id\":\"b\",\"excerpt\":\"Rust\"}]}"
-    result: str = "Ready"
+    input: str = SAMPLE
+    status: str = "Ready"
+    ids_line: str = "Matched IDs: -"
+    matches_line: str = "Matches: -"
+    matched_items_line: str = "Matched items: -"
+    total_line: str = "Total items: -"
+    rate_line: str = "Match rate: -"
+}
+
+fn empty_summary() -> Summary {
+    Summary { status: "Ready", ids_line: "Matched IDs: -", matches_line: "Matches: -", matched_items_line: "Matched items: -", total_line: "Total items: -", rate_line: "Match rate: -" }
+}
+
+fn analyze_summary(input: str) -> Summary {
+    let out = empty_summary()
+    if input.len() > MAX_INPUT_BYTES {
+        out.status = "Input exceeds 1 MiB"
+        return out
+    }
+    let encoded = process_json(input) ?? ""
+    let r = std.json.decode<Response>(encoded) catch {
+        std.json.Bad { .. } => {
+            out.status = "Invalid JSON"
+            return out
+        }
+    }
+    if !r.ok {
+        out.status = r.error.clone()
+        return out
+    }
+    out.status = "Analysis complete: ${r.total_items} items"
+    out.matches_line = "Matches: ${r.match_count}"
+    out.matched_items_line = "Matched items: ${r.matched_items}"
+    out.total_line = "Total items: ${r.total_items}"
+    out.rate_line = "Match rate: ${r.match_rate_pct}%"
+    let ids = std.text.join(r.matches, ", ")
+    out.ids_line = "Matched IDs: ${ids}"
+    if r.matches.len() == 0 { out.ids_line = "Matched IDs: (none)" }
+    out
 }
 
 fn analyze(input: str) -> str {
-    if input.len() > 1048576 { return "Input exceeds 1 MiB" }
-    let encoded = process_json(input) ?? ""
-    let result = std.json.decode<Response>(encoded) catch { std.json.Bad { .. } => return "Invalid JSON" }
-    if !result.ok { return result.error.clone() }
-    "Matched sources: ${result.matches.len()}"
+    let r = analyze_summary(input)
+    if !r.status.starts_with("Analysis complete") { return r.status.clone() }
+    "${r.status} | ${r.ids_line} | ${r.matches_line} | ${r.matched_items_line} | ${r.total_line} | ${r.rate_line}"
+}
+
+fn reset_state(mut s: State) {
+    let base = empty_summary()
+    s.status = base.status
+    s.ids_line = base.ids_line
+    s.matches_line = base.matches_line
+    s.matched_items_line = base.matched_items_line
+    s.total_line = base.total_line
+    s.rate_line = base.rate_line
+}
+
+fn apply_summary(mut s: State, move r: Summary) {
+    s.status = r.status
+    s.ids_line = r.ids_line
+    s.matches_line = r.matches_line
+    s.matched_items_line = r.matched_items_line
+    s.total_line = r.total_line
+    s.rate_line = r.rate_line
 }
 
 fn draw(s: State, mut v: ui.View<Msg>) {
@@ -23,30 +88,50 @@ fn draw(s: State, mut v: ui.View<Msg>) {
     let result_style = v.style(ui.Style { bg: .Some(t.surface), pad: ui.Insets.all(16.0), radius: 10.0 })
     v.col("root", ui.Box { h: .Fill, gap: 16.0, style: root }) { mut v =>
         v.text("title", "BloodResearch", title)
-        v.label("Source-excerpt search")
+        v.label("Find matching supplied source excerpts by literal text matching. No network fetching or factual verification.")
         v.field("input", "Source query JSON", s.input, ui.FieldSpec { h: .Fixed(42.0) }) { move value => .Edit(move value) }
         v.row("actions", ui.Box { gap: 8.0 }) { mut v =>
-            v.button("analyze", "Find sources", .Analyze)
+            v.button("analyze", "Analyze", .Analyze)
+            v.button("sample", "Load sample", .LoadSample)
             v.button("clear", "Clear", .Clear)
         }
         v.col("result", ui.Box { style: result_style, gap: 8.0 }) { mut v =>
             v.label("Summary")
-            v.label(s.result)
+            v.label(s.ids_line)
+            v.label(s.matches_line)
+            v.label(s.matched_items_line)
+            v.label(s.total_line)
+            v.label(s.rate_line)
+            v.label(s.status)
         }
     }
 }
 
 fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
     match msg {
-        .Edit(value) => { s.input = value.clone(); s.result = "Ready" }
-        .Analyze => s.result = analyze(s.input)
-        .Clear => { s.input = ""; s.result = "Ready" }
+        .Edit(value) => {
+            s.input = value.clone()
+            reset_state(mut s)
+        }
+        .Analyze => {
+            let r = analyze_summary(s.input)
+            apply_summary(mut s, r)
+        }
+        .LoadSample => {
+            s.input = SAMPLE.clone()
+            reset_state(mut s)
+            s.status = "Sample loaded"
+        }
+        .Clear => {
+            s.input = ""
+            reset_state(mut s)
+        }
     }
     move cmds
 }
 
 pub fn main() -> u8 {
-    provide { ui.WindowHost } { ui.run("BloodResearch", 720.0, 340.0, State {}, draw, on) }
+    provide { ui.WindowHost } { ui.run("BloodResearch", 720.0, 520.0, State {}, draw, on) }
 }
 
 pub fn bench_desktop_action(mut b: std.perf.Bencher) -> u64 {

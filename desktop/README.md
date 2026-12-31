@@ -1,6 +1,15 @@
-# BloodResearch native desktop prototype
+# BloodResearch native desktop app
 
-Source-excerpt search. Uses the CLI kernel with a parity-checked source snapshot. Edit the supplied JSON, invoke the action, inspect results or clear. This is an exploratory UI, not a full production app, and its action benchmark does not measure GPU rendering.
+Native Blood UI for BloodResearch. It searches supplied source excerpts by literal text matching and shows distinct matching source IDs in input order. No network fetching or factual verification.
+
+## Layout
+
+- Header and one-line description.
+- Editable JSON input field (preloaded with the sample request).
+- Buttons: **Analyze**, **Load sample**, **Clear**.
+- Summary panel: matched IDs, matches count, matched items, total items, match rate percentage, and a status line.
+
+`State` holds `input`, `status`, and the summary lines; `Summary` / `analyze_summary` compute them from `process_json`; `on` handles `Edit`, `Analyze`, `LoadSample` and `Clear`. `kernel.blood` is a parity-checked snapshot of the CLI domain prefix.
 
 ```sh
 cd desktop
@@ -14,4 +23,4 @@ blood bench
 ./desktop-app
 ```
 
-Native host prerequisites: https://github.com/anomalyco/blood/tree/v0.0.26/pkg/ui.
+Native host prerequisites: https://github.com/anomalyco/blood/tree/v0.0.28/pkg/ui. This is an exploratory UI; its action benchmark measures the analyze reducer, not GPU rendering.

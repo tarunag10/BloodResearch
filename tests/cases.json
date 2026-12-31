@@ -18,6 +18,18 @@
       "error": "",
       "matches": [
         "a"
+      ],
+      "matched_ids": [
+        "a"
+      ],
+      "match_count": 1,
+      "total_items": 2,
+      "matched_items": 1,
+      "match_rate_pct": 50,
+      "query_len": 5,
+      "longest_excerpt": 14,
+      "matched_excerpt_indices": [
+        0
       ]
     }
   },
@@ -29,7 +41,15 @@
     "expected": {
       "ok": false,
       "error": "empty query",
-      "matches": []
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 0,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 0,
+      "longest_excerpt": 0,
+      "matched_excerpt_indices": []
     }
   },
   {
@@ -49,7 +69,386 @@
     "expected": {
       "ok": false,
       "error": "invalid or duplicate source",
-      "matches": []
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 0,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 0,
+      "longest_excerpt": 0,
+      "matched_excerpt_indices": []
+    }
+  },
+  {
+    "input": {
+      "query": "Zig",
+      "items": [
+        {
+          "id": "a",
+          "excerpt": "Blood compiler"
+        },
+        {
+          "id": "b",
+          "excerpt": "Rust"
+        }
+      ]
+    },
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 2,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 3,
+      "longest_excerpt": 14,
+      "matched_excerpt_indices": []
+    }
+  },
+  {
+    "input": {
+      "query": "Blood",
+      "items": [
+        {
+          "id": "a",
+          "excerpt": "Blood compiler"
+        },
+        {
+          "id": "b",
+          "excerpt": "Rust compiler"
+        },
+        {
+          "id": "c",
+          "excerpt": "Native Blood tool"
+        },
+        {
+          "id": "d",
+          "excerpt": "Blood and Blood"
+        }
+      ]
+    },
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "a",
+        "c",
+        "d"
+      ],
+      "matched_ids": [
+        "a",
+        "c",
+        "d"
+      ],
+      "match_count": 3,
+      "total_items": 4,
+      "matched_items": 3,
+      "match_rate_pct": 75,
+      "query_len": 5,
+      "longest_excerpt": 17,
+      "matched_excerpt_indices": [
+        0,
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "input": {
+      "query": "Blood",
+      "items": []
+    },
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 0,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 5,
+      "longest_excerpt": 0,
+      "matched_excerpt_indices": []
+    }
+  },
+  {
+    "input": {
+      "query": "   ",
+      "items": [
+        {
+          "id": "a",
+          "excerpt": "x"
+        }
+      ]
+    },
+    "expected": {
+      "ok": false,
+      "error": "empty query",
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 0,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 0,
+      "longest_excerpt": 0,
+      "matched_excerpt_indices": []
+    }
+  },
+  {
+    "input": {
+      "query": "x",
+      "items": [
+        {
+          "id": "",
+          "excerpt": "x"
+        }
+      ]
+    },
+    "expected": {
+      "ok": false,
+      "error": "invalid or duplicate source",
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 0,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 0,
+      "longest_excerpt": 0,
+      "matched_excerpt_indices": []
+    }
+  },
+  {
+    "input": {
+      "query": "blood",
+      "items": [
+        {
+          "id": "a",
+          "excerpt": "Blood compiler"
+        },
+        {
+          "id": "b",
+          "excerpt": "blood tool"
+        }
+      ]
+    },
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "b"
+      ],
+      "matched_ids": [
+        "b"
+      ],
+      "match_count": 1,
+      "total_items": 2,
+      "matched_items": 1,
+      "match_rate_pct": 50,
+      "query_len": 5,
+      "longest_excerpt": 14,
+      "matched_excerpt_indices": [
+        1
+      ]
+    }
+  },
+  {
+    "input": {
+      "query": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "items": [
+        {
+          "id": "a",
+          "excerpt": "a"
+        }
+      ]
+    },
+    "expected": {
+      "ok": false,
+      "error": "query too long",
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 0,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 0,
+      "longest_excerpt": 0,
+      "matched_excerpt_indices": []
+    }
+  },
+  {
+    "input": {
+      "query": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "items": [
+        {
+          "id": "a",
+          "excerpt": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "a"
+      ],
+      "matched_ids": [
+        "a"
+      ],
+      "match_count": 1,
+      "total_items": 1,
+      "matched_items": 1,
+      "match_rate_pct": 100,
+      "query_len": 1024,
+      "longest_excerpt": 1024,
+      "matched_excerpt_indices": [
+        0
+      ]
+    }
+  },
+  {
+    "input": {
+      "query": "a",
+      "items": [
+        {
+          "id": "a",
+          "excerpt": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": {
+      "ok": false,
+      "error": "excerpt too long",
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 0,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 0,
+      "longest_excerpt": 0,
+      "matched_excerpt_indices": []
+    }
+  },
+  {
+    "input": {
+      "query": "Blood",
+      "items": [
+        {
+          "id": "a",
+          "excerpt": "Blood"
+        },
+        {
+          "id": "b",
+          "excerpt": "Rust"
+        },
+        {
+          "id": "c",
+          "excerpt": "Go"
+        }
+      ]
+    },
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "a"
+      ],
+      "matched_ids": [
+        "a"
+      ],
+      "match_count": 1,
+      "total_items": 3,
+      "matched_items": 1,
+      "match_rate_pct": 33,
+      "query_len": 5,
+      "longest_excerpt": 5,
+      "matched_excerpt_indices": [
+        0
+      ]
+    }
+  },
+  {
+    "input": {
+      "query": "café",
+      "items": [
+        {
+          "id": "a",
+          "excerpt": "un café au lait"
+        },
+        {
+          "id": "b",
+          "excerpt": "tea"
+        }
+      ]
+    },
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "a"
+      ],
+      "matched_ids": [
+        "a"
+      ],
+      "match_count": 1,
+      "total_items": 2,
+      "matched_items": 1,
+      "match_rate_pct": 50,
+      "query_len": 5,
+      "longest_excerpt": 16,
+      "matched_excerpt_indices": [
+        0
+      ]
+    }
+  },
+  {
+    "input": {
+      "query": "Blood",
+      "items": [
+        {
+          "id": "a",
+          "excerpt": "Blood"
+        },
+        {
+          "id": "b",
+          "excerpt": "Blood tool"
+        },
+        {
+          "id": "c",
+          "excerpt": "Blood compiler"
+        }
+      ]
+    },
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "a",
+        "b",
+        "c"
+      ],
+      "matched_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "match_count": 3,
+      "total_items": 3,
+      "matched_items": 3,
+      "match_rate_pct": 100,
+      "query_len": 5,
+      "longest_excerpt": 14,
+      "matched_excerpt_indices": [
+        0,
+        1,
+        2
+      ]
     }
   }
 ]

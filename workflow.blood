@@ -15,25 +15,82 @@ pub struct Response {
     pub ok: bool
     pub error: str
     pub matches: Vec<str>
+    pub matched_ids: Vec<str>
+    pub match_count: u64
+    pub total_items: u64
+    pub matched_items: u64
+    pub match_rate_pct: u64
+    pub query_len: u64
+    pub longest_excerpt: u64
+    pub matched_excerpt_indices: Vec<u64>
 }
 
-priv fn bad(message: str) -> Response { Response { ok: false, error: message.clone(), matches: [] } }
+pub const MAX_ITEMS: u64 = 4096
+pub const MAX_INPUT_BYTES: u64 = 1048576
+pub const MAX_QUERY_BYTES: u64 = 1024
+pub const MAX_EXCERPT_BYTES: u64 = 4096
+
+priv fn bad(message: str) -> Response {
+    Response {
+        ok: false
+        error: message.clone()
+        matches: []
+        matched_ids: []
+        match_count: 0
+        total_items: 0
+        matched_items: 0
+        match_rate_pct: 0
+        query_len: 0
+        longest_excerpt: 0
+        matched_excerpt_indices: []
+    }
+}
 
 pub fn plan(req: Request) -> Response {
-    if !bloodworks.fits(req.items.len(), 0, 4096) { return bad("item limit") }
+    let n = req.items.len()
+    if !bloodworks.fits(n, 0, MAX_ITEMS) { return bad("item limit") }
     if req.query.trim().is_empty() { return bad("empty query") }
+    if req.query.len() > MAX_QUERY_BYTES { return bad("query too long") }
     let matches: Vec<str> = []
+    let indices: Vec<u64> = []
     let seen: Vec<str> = []
-    for i in 0..req.items.len() {
+    let matched_items: u64 = 0
+    let longest_excerpt: u64 = 0
+    for i in 0..n {
         let e = req.items[i]
         if e.id.trim().is_empty() || seen.contains(e.id) { return bad("invalid or duplicate source") }
+        if e.excerpt.len() > MAX_EXCERPT_BYTES { return bad("excerpt too long") }
         seen.push(e.id.clone())
-        if e.excerpt.contains(req.query) { matches.push(e.id.clone()) }
+        if e.excerpt.len() > longest_excerpt { longest_excerpt = e.excerpt.len() }
+        if e.excerpt.contains(req.query) {
+            matches.push(e.id.clone())
+            indices.push(i)
+            matched_items += 1
+        }
     }
-    Response { ok: true, error: "", matches: move matches }
+    let match_count = matches.len()
+    let matched_ids = matches.clone()
+    let rate: u64 = 0
+    if n > 0 {
+        rate = (matched_items * 100 + n / 2) / n
+    }
+    Response {
+        ok: true
+        error: ""
+        matches: move matches
+        matched_ids: move matched_ids
+        match_count: match_count
+        total_items: n
+        matched_items: matched_items
+        match_rate_pct: rate
+        query_len: req.query.len()
+        longest_excerpt: longest_excerpt
+        matched_excerpt_indices: move indices
+    }
 }
 
 pub fn process_json(text: str) -> str fails { std.json.Bad } {
+    if text.len() > MAX_INPUT_BYTES { return std.json.encode(bad("input too large")) }
     let req = std.json.decode<Request>(text)?
     std.json.encode(plan(req))
 }
@@ -43,6 +100,21 @@ pub fn bench_workflow(mut b: std.perf.Bencher) -> u64 {
     while b.step() {
         let result = process_json("{\"query\":\"Blood\",\"items\":[{\"id\":\"a\",\"excerpt\":\"Blood compiler\"},{\"id\":\"b\",\"excerpt\":\"Rust\"}]}") ?? ""
         count = count.wrapping_add(result.len().black_box())
+    }
+    count
+}
+
+pub fn bench_scan(mut b: std.perf.Bencher) -> u64 {
+    let count: u64 = 0
+    let items: Vec<Item> = []
+    for i in 0..512 {
+        let id: str = "src-"
+        std.text.push_u64(mut id, i)
+        items.push(Item { id: id.clone(), excerpt: "Blood native compiler excerpt for scanning" })
+    }
+    while b.step() {
+        let result = plan(Request { query: "Blood", items: items.clone() })
+        count = count.wrapping_add((result.match_count + result.total_items).black_box())
     }
     count
 }

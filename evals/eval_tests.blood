@@ -1,0 +1,87 @@
+namespace blood_research
+
+priv fn sample_response() -> Response {
+    Response {
+        ok: true
+        error: ""
+        matches: ["a", "c"]
+        matched_ids: ["a", "c"]
+        match_count: 2
+        total_items: 3
+        matched_items: 2
+        match_rate_pct: 67
+        query_len: 5
+        longest_excerpt: 17
+        matched_excerpt_indices: [0, 2]
+    }
+}
+
+test "score bps handles empty and exact" {
+    assert score_bps(0, 0) == 0
+    assert score_bps(10, 9) == 9000
+    assert score_bps(10, 10) == 10000
+    assert score_bps(4, 0) == 0
+}
+
+test "score bps rounds to nearest basis point" {
+    assert score_bps(3, 2) == 6667
+    assert score_bps(100, 95) == 9500
+    assert score_bps(6, 1) == 1667
+    assert score_bps(16, 15) == 9375
+    assert score_bps(18, 18) == 10000
+}
+
+test "threshold boundary" {
+    assert threshold_ok(9000) == true
+    assert threshold_ok(9001) == true
+    assert threshold_ok(8999) == false
+    assert threshold_ok(0) == false
+}
+
+test "responses equal compares all fields" {
+    let a = sample_response()
+    let b = sample_response()
+    assert responses_equal(a, b) == true
+    let c = Response {
+        ok: true
+        error: ""
+        matches: ["a", "c"]
+        matched_ids: ["a", "c"]
+        match_count: 2
+        total_items: 3
+        matched_items: 2
+        match_rate_pct: 67
+        query_len: 5
+        longest_excerpt: 17
+        matched_excerpt_indices: [0, 1]
+    }
+    assert responses_equal(a, c) == false
+    let d = Response {
+        ok: true
+        error: ""
+        matches: ["a"]
+        matched_ids: ["a"]
+        match_count: 1
+        total_items: 3
+        matched_items: 1
+        match_rate_pct: 33
+        query_len: 5
+        longest_excerpt: 17
+        matched_excerpt_indices: [0]
+    }
+    assert responses_equal(a, d) == false
+    let e = Response {
+        ok: false
+        error: "invalid or duplicate source"
+        matches: []
+        matched_ids: []
+        match_count: 0
+        total_items: 0
+        matched_items: 0
+        match_rate_pct: 0
+        query_len: 0
+        longest_excerpt: 0
+        matched_excerpt_indices: []
+    }
+    assert responses_equal(a, e) == false
+}

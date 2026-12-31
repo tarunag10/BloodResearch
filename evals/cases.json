@@ -1,0 +1,383 @@
+[
+  {
+    "id": "basic-match",
+    "input": "{\"query\": \"Rust\", \"items\": [{\"id\": \"r1\", \"excerpt\": \"Rust compiler\"}, {\"id\": \"r2\", \"excerpt\": \"Go toolchain\"}]}",
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "r1"
+      ],
+      "matched_ids": [
+        "r1"
+      ],
+      "match_count": 1,
+      "total_items": 2,
+      "matched_items": 1,
+      "match_rate_pct": 50,
+      "query_len": 4,
+      "longest_excerpt": 13,
+      "matched_excerpt_indices": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "no-match",
+    "input": "{\"query\": \"Zig\", \"items\": [{\"id\": \"r1\", \"excerpt\": \"Rust compiler\"}, {\"id\": \"r2\", \"excerpt\": \"Go toolchain\"}]}",
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 2,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 3,
+      "longest_excerpt": 13,
+      "matched_excerpt_indices": []
+    }
+  },
+  {
+    "id": "multi-order",
+    "input": "{\"query\": \"compiler\", \"items\": [{\"id\": \"x1\", \"excerpt\": \"Blood compiler\"}, {\"id\": \"x2\", \"excerpt\": \"Rust\"}, {\"id\": \"x3\", \"excerpt\": \"native compiler\"}, {\"id\": \"x4\", \"excerpt\": \"Go\"}, {\"id\": \"x5\", \"excerpt\": \"compiler compiler\"}]}",
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "x1",
+        "x3",
+        "x5"
+      ],
+      "matched_ids": [
+        "x1",
+        "x3",
+        "x5"
+      ],
+      "match_count": 3,
+      "total_items": 5,
+      "matched_items": 3,
+      "match_rate_pct": 60,
+      "query_len": 8,
+      "longest_excerpt": 17,
+      "matched_excerpt_indices": [
+        0,
+        2,
+        4
+      ]
+    }
+  },
+  {
+    "id": "empty-items",
+    "input": "{\"query\": \"Blood\", \"items\": []}",
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 0,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 5,
+      "longest_excerpt": 0,
+      "matched_excerpt_indices": []
+    }
+  },
+  {
+    "id": "empty-query",
+    "input": "{\"query\": \"\", \"items\": [{\"id\": \"a\", \"excerpt\": \"Blood\"}]}",
+    "expected": {
+      "ok": false,
+      "error": "empty query",
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 0,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 0,
+      "longest_excerpt": 0,
+      "matched_excerpt_indices": []
+    }
+  },
+  {
+    "id": "whitespace-query",
+    "input": "{\"query\": \" \\t \", \"items\": [{\"id\": \"a\", \"excerpt\": \"Blood\"}]}",
+    "expected": {
+      "ok": false,
+      "error": "empty query",
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 0,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 0,
+      "longest_excerpt": 0,
+      "matched_excerpt_indices": []
+    }
+  },
+  {
+    "id": "duplicate-ids",
+    "input": "{\"query\": \"Blood\", \"items\": [{\"id\": \"a\", \"excerpt\": \"Blood\"}, {\"id\": \"a\", \"excerpt\": \"Rust\"}]}",
+    "expected": {
+      "ok": false,
+      "error": "invalid or duplicate source",
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 0,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 0,
+      "longest_excerpt": 0,
+      "matched_excerpt_indices": []
+    }
+  },
+  {
+    "id": "empty-id",
+    "input": "{\"query\": \"Blood\", \"items\": [{\"id\": \"  \", \"excerpt\": \"Blood\"}]}",
+    "expected": {
+      "ok": false,
+      "error": "invalid or duplicate source",
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 0,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 0,
+      "longest_excerpt": 0,
+      "matched_excerpt_indices": []
+    }
+  },
+  {
+    "id": "case-sensitive",
+    "input": "{\"query\": \"blood\", \"items\": [{\"id\": \"a\", \"excerpt\": \"Blood compiler\"}, {\"id\": \"b\", \"excerpt\": \"blood tool\"}]}",
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "b"
+      ],
+      "matched_ids": [
+        "b"
+      ],
+      "match_count": 1,
+      "total_items": 2,
+      "matched_items": 1,
+      "match_rate_pct": 50,
+      "query_len": 5,
+      "longest_excerpt": 14,
+      "matched_excerpt_indices": [
+        1
+      ]
+    }
+  },
+  {
+    "id": "query-1024",
+    "input": "{\"query\": \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\", \"items\": [{\"id\": \"a\", \"excerpt\": \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"}]}",
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "a"
+      ],
+      "matched_ids": [
+        "a"
+      ],
+      "match_count": 1,
+      "total_items": 1,
+      "matched_items": 1,
+      "match_rate_pct": 100,
+      "query_len": 1024,
+      "longest_excerpt": 1024,
+      "matched_excerpt_indices": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "query-1025",
+    "input": "{\"query\": \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\", \"items\": [{\"id\": \"a\", \"excerpt\": \"z\"}]}",
+    "expected": {
+      "ok": false,
+      "error": "query too long",
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 0,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 0,
+      "longest_excerpt": 0,
+      "matched_excerpt_indices": []
+    }
+  },
+  {
+    "id": "excerpt-4096",
+    "input": "{\"query\": \"q\", \"items\": [{\"id\": \"a\", \"excerpt\": \"qzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"}]}",
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "a"
+      ],
+      "matched_ids": [
+        "a"
+      ],
+      "match_count": 1,
+      "total_items": 1,
+      "matched_items": 1,
+      "match_rate_pct": 100,
+      "query_len": 1,
+      "longest_excerpt": 4096,
+      "matched_excerpt_indices": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "excerpt-4097",
+    "input": "{\"query\": \"q\", \"items\": [{\"id\": \"a\", \"excerpt\": \"qzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"}]}",
+    "expected": {
+      "ok": false,
+      "error": "excerpt too long",
+      "matches": [],
+      "matched_ids": [],
+      "match_count": 0,
+      "total_items": 0,
+      "matched_items": 0,
+      "match_rate_pct": 0,
+      "query_len": 0,
+      "longest_excerpt": 0,
+      "matched_excerpt_indices": []
+    }
+  },
+  {
+    "id": "rate-1of7",
+    "input": "{\"query\": \"Blood\", \"items\": [{\"id\": \"a\", \"excerpt\": \"Blood\"}, {\"id\": \"b\", \"excerpt\": \"Rust\"}, {\"id\": \"c\", \"excerpt\": \"Go\"}, {\"id\": \"d\", \"excerpt\": \"C\"}, {\"id\": \"e\", \"excerpt\": \"D\"}, {\"id\": \"f\", \"excerpt\": \"Zig\"}, {\"id\": \"g\", \"excerpt\": \"Java\"}]}",
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "a"
+      ],
+      "matched_ids": [
+        "a"
+      ],
+      "match_count": 1,
+      "total_items": 7,
+      "matched_items": 1,
+      "match_rate_pct": 14,
+      "query_len": 5,
+      "longest_excerpt": 5,
+      "matched_excerpt_indices": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "rate-2of3",
+    "input": "{\"query\": \"Blood\", \"items\": [{\"id\": \"a\", \"excerpt\": \"Blood\"}, {\"id\": \"b\", \"excerpt\": \"Blood tool\"}, {\"id\": \"c\", \"excerpt\": \"Go\"}]}",
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "a",
+        "b"
+      ],
+      "matched_ids": [
+        "a",
+        "b"
+      ],
+      "match_count": 2,
+      "total_items": 3,
+      "matched_items": 2,
+      "match_rate_pct": 67,
+      "query_len": 5,
+      "longest_excerpt": 10,
+      "matched_excerpt_indices": [
+        0,
+        1
+      ]
+    }
+  },
+  {
+    "id": "all-match",
+    "input": "{\"query\": \"Blood\", \"items\": [{\"id\": \"a\", \"excerpt\": \"Blood\"}, {\"id\": \"b\", \"excerpt\": \"Blood tool\"}, {\"id\": \"c\", \"excerpt\": \"Blood compiler\"}]}",
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "a",
+        "b",
+        "c"
+      ],
+      "matched_ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "match_count": 3,
+      "total_items": 3,
+      "matched_items": 3,
+      "match_rate_pct": 100,
+      "query_len": 5,
+      "longest_excerpt": 14,
+      "matched_excerpt_indices": [
+        0,
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "id": "unicode-query",
+    "input": "{\"query\": \"é\", \"items\": [{\"id\": \"a\", \"excerpt\": \"café\"}, {\"id\": \"b\", \"excerpt\": \"tea\"}]}",
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "a"
+      ],
+      "matched_ids": [
+        "a"
+      ],
+      "match_count": 1,
+      "total_items": 2,
+      "matched_items": 1,
+      "match_rate_pct": 50,
+      "query_len": 2,
+      "longest_excerpt": 5,
+      "matched_excerpt_indices": [
+        0
+      ]
+    }
+  },
+  {
+    "id": "longest-excerpt",
+    "input": "{\"query\": \"Blood\", \"items\": [{\"id\": \"a\", \"excerpt\": \"Blood\"}, {\"id\": \"b\", \"excerpt\": \"0123456789\"}, {\"id\": \"c\", \"excerpt\": \"x\"}]}",
+    "expected": {
+      "ok": true,
+      "error": "",
+      "matches": [
+        "a"
+      ],
+      "matched_ids": [
+        "a"
+      ],
+      "match_count": 1,
+      "total_items": 3,
+      "matched_items": 1,
+      "match_rate_pct": 33,
+      "query_len": 5,
+      "longest_excerpt": 10,
+      "matched_excerpt_indices": [
+        0
+      ]
+    }
+  }
+]
